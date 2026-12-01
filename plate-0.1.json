@@ -1,0 +1,101 @@
+{
+  "commands": [
+    {
+      "command": "sketch.create",
+      "params": {
+        "name": "Outline",
+        "plane": {
+          "origin": [
+            0,
+            0,
+            0
+          ],
+          "x_dir": [
+            1,
+            0,
+            0
+          ],
+          "y_dir": [
+            0,
+            1,
+            0
+          ]
+        }
+      }
+    },
+    {
+      "command": "sketch.spline.fit_point",
+      "params": {
+        "periodic": true,
+        "points": [
+          [
+            50.0,
+            0.0
+          ],
+          [
+            37.9,
+            7.57
+          ],
+          [
+            0.0,
+            9.0
+          ],
+          [
+            -37.9,
+            7.57
+          ],
+          [
+            -50.0,
+            0.0
+          ],
+          [
+            -32.9,
+            -6.57
+          ],
+          [
+            0.0,
+            -11.0
+          ],
+          [
+            32.9,
+            -6.57
+          ]
+        ]
+      }
+    },
+    {
+      "command": "sketch.finish",
+      "params": {}
+    },
+    {
+      "command": "solid.extrude",
+      "params": {
+        "sketch": "Outline",
+        "distance": 1,
+        "operation": "new",
+        "body_name": "Part"
+      }
+    },
+    {
+      "command": "solid.shell",
+      "params": {
+        "faces": [],
+        "thickness": 0.24,
+        "body": "Part"
+      }
+    },
+    {
+      "command": "solid.chamfer",
+      "params": {
+        "edges": [
+          [
+            0,
+            -10.76,
+            0.76
+          ]
+        ],
+        "distance": 0.2
+      }
+    }
+  ]
+}
