@@ -1,0 +1,66 @@
+{
+  "commands": [
+    {
+      "command": "solid.torus",
+      "params": {
+        "center": [
+          0,
+          0,
+          0
+        ],
+        "major": 500,
+        "minor": 0.5,
+        "operation": "new",
+        "body_name": "Part"
+      }
+    },
+    {
+      "command": "solid.box",
+      "params": {
+        "length": 1003,
+        "width": 1003,
+        "height": 1.5,
+        "corner": [
+          -501.5,
+          -501.5,
+          -1.5
+        ],
+        "operation": "cut",
+        "targets": [
+          "Part"
+        ]
+      }
+    },
+    {
+      "command": "solid.cylinder",
+      "params": {
+        "radius": 0.06,
+        "height": 0.25,
+        "base": [
+          500.5,
+          0.0,
+          0
+        ],
+        "axis": "Z",
+        "operation": "cut",
+        "targets": [
+          "Part"
+        ]
+      }
+    },
+    {
+      "command": "solid.shell",
+      "params": {
+        "faces": [
+          [
+            500,
+            0,
+            0
+          ]
+        ],
+        "thickness": 0.05,
+        "body": "Part"
+      }
+    }
+  ]
+}
