@@ -12267,6 +12267,11 @@ fn show_view(app: &mut SolveApp, ui: &mut egui::Ui) {
                         d.pick(&app.session, Sel::SketchPoint { id: format!("{wire}@{index}") });
                         app.dialog = Some(d);
                     }
+                } else if !add
+                    && let Some(name) = app.viewport.hover_preview_body.clone()
+                    && crate::dialogs::split_trim::pick_piece(app, &name)
+                {
+                    // The trim preview takes this click before the uncut body beneath it.
                 } else if let Some((hit, Some(sel))) = cand {
                     // Ctrl+click on a point of Frame Member's path takes out its last occurrence.
                     if !(held_mods.primary && crate::dialogs_frame::take_out(app, &sel)) && !mark_picked_row(app, &sel, add && allow_toggle) {
@@ -12279,11 +12284,6 @@ fn show_view(app: &mut SolveApp, ui: &mut egui::Ui) {
                         }
                         dialog_pick(app, &hit, sel);
                     }
-                } else if !add
-                    && let Some(name) = app.viewport.hover_preview_body.clone()
-                    && crate::dialogs::split_trim::pick_piece(app, &name)
-                {
-                    // This preview piece is the solid to retain.
                 } else if body_row_click(app, add && allow_toggle) {
                     // A member or plate with a row in the list: the row is marked, or taken out.
                 } else if let Some(mut dialog) = app.dialog.take() {
