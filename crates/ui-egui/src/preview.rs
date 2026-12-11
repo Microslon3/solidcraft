@@ -498,9 +498,9 @@ impl PreviewState {
     }
 
     /// [`PreviewState::row_bodies`] with their boxes: a body whose box is missing is left out.
-    pub(crate) fn row_bodies_boxed(&self) -> impl Iterator<Item = (&str, &Arc<Mesh>, &Aabb3)> {
+    pub(crate) fn row_bodies_boxed(&self, pick_trim_piece: bool) -> impl Iterator<Item = (&str, &Arc<Mesh>, &Aabb3)> {
         let rows = self.row_bodies().filter_map(|(n, m)| Some((n, m, self.row_boxes.iter().find(|(b, _)| b == n).map(|(_, bb)| bb)?)));
-        rows.chain(self.trim_bodies())
+        rows.chain(pick_trim_piece.then(|| self.trim_bodies()).into_iter().flatten())
     }
 
     /// The preview mesh of the plate or member body `name` ([`PreviewState::row_bodies`]).
