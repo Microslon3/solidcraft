@@ -8368,7 +8368,7 @@ fn preview_row_hover(app: &mut SolveApp, ray: Option<(Vec3, Vec3)>) -> bool {
     let row = under
         .as_deref()
         .and_then(|b| crate::dialogs_frame::row_of_body(app, b).map(|(_, sel)| sel).or_else(|| crate::dialogs_end_plate::row_of_plate(app, b)));
-    let body = under.filter(|_| row.is_some());
+    let body = under.filter(|name| row.is_some() || crate::dialogs::split_trim::previews_piece(app, name));
     let mut changed = app.viewport.hover_preview_body != body;
     app.viewport.hover_preview_body = body;
     // The item under the pointer, read only while a row is marked.
@@ -8824,7 +8824,7 @@ pub(crate) fn dialog_pick(app: &mut SolveApp, hit: &Hit, sel: Sel) {
         d.extra.remove("path");
     }
     // Split Body's sketch line keeps the sketch it was picked in (curve ids repeat across sketches).
-    if matches!(d.kind, crate::dialogs::Kind::Split { .. }) {
+    if matches!(d.kind, crate::dialogs::Kind::Split { trim: false, .. }) {
         if let Hit::SketchCurve { sketch, .. } = hit {
             d.extra.insert("tool_sketch".into(), serde_json::json!(sketch));
         } else {
@@ -12279,6 +12279,11 @@ fn show_view(app: &mut SolveApp, ui: &mut egui::Ui) {
                         }
                         dialog_pick(app, &hit, sel);
                     }
+                } else if !add
+                    && let Some(name) = app.viewport.hover_preview_body.clone()
+                    && crate::dialogs::split_trim::pick_piece(app, &name)
+                {
+                    // This preview piece is the solid to retain.
                 } else if body_row_click(app, add && allow_toggle) {
                     // A member or plate with a row in the list: the row is marked, or taken out.
                 } else if let Some(mut dialog) = app.dialog.take() {

@@ -5369,6 +5369,77 @@ fn iges_export_and_open() {
     assert_eq!(st.bodies[1].body.color(), Some([1.0, 0.0, 0.0]));
 }
 
+#[test]
+fn split_body_plane_trim_keeps_the_chosen_piece_in_one_feature() {
+    let mut s = Session::default();
+    run(&mut s, "solid.box", json!({"corner": [0, 0, 0], "length": 10, "width": 4, "height": 5, "body_name": "Block"}));
+    run(&mut s, "parameters.add", json!({"name": "trim_end", "expression": "7 mm"}));
+    run(&mut s, "construct.plane.offset", json!({"base": "YZ", "offset": 2, "name": "Start"}));
+    run(&mut s, "construct.plane.offset", json!({"base": "YZ", "offset": "trim_end", "name": "End"}));
+    let planes = json!(["Start", "End"]);
+    let before = s.doc.features.len();
+    let preview = s.preview(&[("solid.split_body".into(), json!({"body": "Block", "trim_planes": planes}))]).unwrap();
+    assert_eq!(preview.after.bodies.len(), 3);
+    let candidates: Vec<_> = preview.after.plane_trim_pieces.values().flatten().map(|(_, piece)| piece.sides.as_slice()).collect();
+    assert_eq!(candidates.len(), 3);
+    assert!(candidates.contains(&[true, false].as_slice()));
+    assert_eq!(s.doc.features.len(), before);
+    assert_eq!(s.model.state().bodies.len(), 1);
+
+    let result = run(
+        &mut s,
+        "solid.split_body",
+        json!({
+            "body": "Block", "trim_planes": planes, "trim_piece": {"sides": [true, false]}
+        }),
+    );
+    assert_eq!(s.doc.features.len(), before + 1);
+    assert_eq!(result["bodies"], json!(["Block"]));
+    assert_eq!(s.model.state().bodies.len(), 1);
+    assert!(rel(volume(&mut s), 100.0) < 1e-9);
+    run(&mut s, "edit.undo", json!({}));
+    assert!(rel(volume(&mut s), 200.0) < 1e-9);
+    run(&mut s, "edit.redo", json!({}));
+    assert!(rel(volume(&mut s), 100.0) < 1e-9);
+
+    let mut reopened = Session::new(solidcraft_doc::Document::from_json(&s.doc.to_json()).unwrap());
+    assert_eq!(reopened.model.state().bodies.len(), 1);
+    assert!(reopened.model.state().body("Block").is_some());
+    assert!(rel(volume(&mut reopened), 100.0) < 1e-9);
+    run(&mut reopened, "parameters.change", json!({"name": "trim_end", "expression": "8 mm"}));
+    assert!(rel(volume(&mut reopened), 120.0) < 1e-9);
+}
+
+#[test]
+fn split_body_plane_trim_can_keep_either_side_and_refuses_an_invalid_piece() {
+    for (positive, expected) in [(true, 140.0), (false, 60.0)] {
+        let mut s = Session::default();
+        run(&mut s, "solid.box", json!({"corner": [0, 0, 0], "length": 10, "width": 4, "height": 5, "body_name": "Block"}));
+        let planes = json!([{"origin": [3, 0, 0], "normal": [1, 0, 0]}]);
+        let before = s.doc.features.len();
+        assert!(
+            s.execute(
+                "solid.split_body",
+                &json!({
+                    "body": "Block", "trim_planes": planes, "trim_piece": {"sides": [true, false]}
+                })
+            )
+            .is_err()
+        );
+        assert_eq!(s.doc.features.len(), before);
+        assert!(rel(volume(&mut s), 200.0) < 1e-9);
+        run(
+            &mut s,
+            "solid.split_body",
+            json!({
+                "body": "Block", "trim_planes": planes, "trim_piece": {"sides": [positive]}
+            }),
+        );
+        assert_eq!(s.doc.features.len(), before + 1);
+        assert!(rel(volume(&mut s), expected) < 1e-9);
+    }
+}
+
 /// Split Body by a face of another body (its surface extended): a box cut by a cylinder's
 /// side into the core and the rest; volumes add up exactly.
 #[test]
@@ -5739,6 +5810,30 @@ fn split_body_pieces_are_shown_where_the_body_was() {
         assert!(p.min.x >= before.min.x - 1e-6 && p.max.x <= before.max.x + 1e-6, "{p:?} outside {before:?}");
     }
     assert!((a.min.x.min(b.min.x) - before.min.x).abs() < 1e-6 && (a.max.x.max(b.max.x) - before.max.x).abs() < 1e-6);
+}
+
+#[test]
+fn split_body_plane_trim_resolves_world_planes_on_a_placed_part() {
+    for edit_in_part in [false, true] {
+        let mut s = Session::default();
+        let (component, occurrence) = block_in_component(&mut s);
+        run(&mut s, "occurrence.ground", json!({"occurrence": occurrence, "grounded": false}));
+        run(&mut s, "occurrence.move", json!({"occurrence": occurrence, "translate": [30, 0, 0], "capture": true}));
+        if edit_in_part {
+            run(&mut s, "component.activate", json!({"component": component}));
+        }
+        run(
+            &mut s,
+            "solid.split_body",
+            json!({
+                "body": "Block", "trim_planes": [{"origin": [34, 0, 0], "normal": [1, 0, 0]}], "trim_piece": {"sides": [true]}
+            }),
+        );
+        assert_eq!(body_components(&s), [("Block".to_string(), component)]);
+        let world = s.world_state().unwrap();
+        let bounds = world.body("Block").unwrap().mesh().bounds();
+        assert!((bounds.min.x - 34.0).abs() < 1e-6 && (bounds.max.x - 40.0).abs() < 1e-6, "{bounds:?}");
+    }
 }
 
 /// #29393: a cut made in the root that keeps what it takes from a body of a placed part, in two

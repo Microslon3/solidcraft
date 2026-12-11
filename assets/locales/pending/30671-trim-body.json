@@ -1,0 +1,28 @@
+{
+  "en": {
+    "ui.split_body.trim.body_required": "Select the body to trim.",
+    "ui.split_body.trim.fixed_plane": "Fixed plane {number}",
+    "ui.split_body.trim.keep_all": "Keep All Pieces",
+    "ui.split_body.trim.keep_one": "Keep One Piece",
+    "ui.split_body.trim.pick_piece": "Select a piece",
+    "ui.split_body.trim.piece": "Piece to Keep",
+    "ui.split_body.trim.piece_help": "Click a piece in the preview or choose it here. The other pieces will be removed.",
+    "ui.split_body.trim.piece_required": "Select the piece to keep.",
+    "ui.split_body.trim.planes": "Trimming Planes",
+    "ui.split_body.trim.planes_required": "Select one or more trimming planes.",
+    "ui.split_body.trim.result": "Result"
+  },
+  "ru": {
+    "ui.split_body.trim.body_required": "Выберите тело для обрезки.",
+    "ui.split_body.trim.fixed_plane": "Фиксированная плоскость {number}",
+    "ui.split_body.trim.keep_all": "Оставить все части",
+    "ui.split_body.trim.keep_one": "Оставить одну часть",
+    "ui.split_body.trim.pick_piece": "Выберите часть",
+    "ui.split_body.trim.piece": "Часть для сохранения",
+    "ui.split_body.trim.piece_help": "Щёлкните нужную часть в области просмотра или выберите её здесь. Остальные части будут удалены.",
+    "ui.split_body.trim.piece_required": "Выберите часть, которую нужно оставить.",
+    "ui.split_body.trim.planes": "Плоскости обрезки",
+    "ui.split_body.trim.planes_required": "Выберите одну или несколько плоскостей обрезки.",
+    "ui.split_body.trim.result": "Результат"
+  }
+}
